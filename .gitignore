@@ -1,0 +1,31 @@
+# dependências
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+/build
+next-env.d.ts
+*.tsbuildinfo
+
+# segredos. A CI falha se algum destes aparecer rastreado.
+.env
+.env.local
+.env.*.local
+*.pem
+
+# testes
+/coverage
+/playwright-report/
+/test-results/
+/tests/screenshots/
+
+# sistema e editor
+.DS_Store
+.vscode/
+.idea/
+npm-debug.log*
+yarn-error.log*
+.vercel

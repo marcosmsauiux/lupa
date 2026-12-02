@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lupa · Antes do próximo aporte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f8f7; --panel:#fff; --panel2:#eef2f0; --line:#e1e8e4;
+    --ink:#101a24; --mut:#62707c; --mut2:#98a4ae;
+    --accent:#109d6a; --accent-lt:#2ecb8f; --mint:#e6f5ee;
+    --warn:#c98a1b; --warn-bg:#fbf1dc; --bad:#c0392f; --bad-bg:#fbe7e5;
+    --dark:#0c1f19;
+    --shadow:0 1px 3px rgba(16,24,40,.05),0 12px 30px rgba(16,24,40,.06);
+    box-sizing:border-box;
+  }
+  *,*::before,*::after{box-sizing:inherit}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"IBM Plex Sans",system-ui,-apple-system,sans-serif;line-height:1.6;
+    -webkit-font-smoothing:antialiased;overflow-x:hidden;transition:background .45s ease,color .45s ease}
+  body.dark{background:var(--dark);color:#fff}
+  h1,h2,h3,.gk{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
+  button{font:inherit}
+
+  /* header */
+  .top{position:sticky;top:0;z-index:20;background:rgba(246,248,247,.92);backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px);transition:background .45s,border-color .45s}
+  body.dark .top{background:rgba(12,31,25,.92);border-bottom-color:rgba(255,255,255,.1)}
+  .top-in{max-width:1040px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;gap:12px}
+  .brand{display:flex;align-items:center;gap:8px}
+  .brand svg{width:26px;height:26px}
+  .brand .nm{font-family:"Space Grotesk";font-weight:700;font-size:1.12rem}
+  .backbtn{margin-left:auto;background:none;border:0;color:var(--mut);font-size:.86rem;cursor:pointer;padding:8px;border-radius:9px}
+  .backbtn:hover{color:var(--accent)} .backbtn[hidden]{display:none}
+  body.dark .backbtn{color:#9fb3ab}
+  .prog{max-width:1040px;margin:0 auto;padding:0 20px 11px;display:flex;align-items:center;gap:11px}
+  .prog .track{flex:1;height:3px;border-radius:3px;background:var(--panel2);overflow:hidden}
+  body.dark .prog .track{background:rgba(255,255,255,.13)}
+  .prog .track i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .5s cubic-bezier(.4,0,.2,1)}
+  .prog .cnt{font-family:"Space Grotesk";font-weight:600;font-size:.72rem;color:var(--mut2);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+  body.dark .prog .cnt{color:#8ea49b}
+
+  /* palco */
+  .stage{max-width:1040px;margin:0 auto;padding:24px 20px 140px}
+  .scene{display:grid;gap:24px;align-items:center;opacity:0;transform:translateY(14px);transition:opacity .32s ease,transform .32s ease}
+  .scene.in{opacity:1;transform:none}
+  @media(min-width:900px){
+    .stage{padding:44px 20px 130px}
+    .scene{grid-template-columns:1fr 480px;gap:46px}
+    .scene.solo{grid-template-columns:1fr;max-width:640px;margin:0 auto}
+    .visual{order:-1}
+  }
+  @media(prefers-reduced-motion:reduce){.scene{transition:none}}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px 22px;box-shadow:var(--shadow)}
+  body.dark .card{background:#12281f;border-color:rgba(255,255,255,.1);color:#fff}
+  .eyebrow{font-family:"Space Grotesk";font-weight:600;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+  body.dark .eyebrow{color:var(--accent-lt)}
+  h1.t{font-size:clamp(1.38rem,4.6vw,1.86rem);line-height:1.22;margin:0 0 12px;font-weight:700}
+  .narr{color:var(--mut);font-size:1rem;margin:0 0 16px}
+  .narr b{color:var(--ink)}
+  body.dark .narr{color:#adc0b8} body.dark .narr b{color:#fff}
+  .q{font-family:"Space Grotesk";font-weight:600;font-size:1.04rem;margin:0 0 13px}
+  .quote{border-left:3px solid var(--accent);background:var(--mint);border-radius:0 12px 12px 0;padding:11px 14px;margin:0 0 16px;font-family:"Space Grotesk";font-weight:600}
+  body.dark .quote{background:rgba(46,203,143,.12);border-left-color:var(--accent-lt)}
+
+  /* opções */
+  .opts{display:flex;flex-direction:column;gap:9px}
+  .opt{display:flex;align-items:center;gap:11px;width:100%;text-align:left;cursor:pointer;background:var(--panel);
+    border:1.5px solid var(--line);border-radius:14px;padding:13px 15px;color:inherit;font-size:.96rem;line-height:1.4;
+    transition:border-color .16s,background .16s,transform .1s}
+  body.dark .opt{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.14);color:#fff}
+  .opt:hover{border-color:var(--accent)} .opt:active{transform:scale(.995)}
+  .opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .opt .em{flex:0 0 auto;font-size:1.15rem;width:24px;text-align:center}
+  .opt .bx{flex:0 0 auto;width:21px;height:21px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;margin-left:auto;transition:all .16s}
+  body.dark .opt .bx{border-color:rgba(255,255,255,.28)}
+  .opt .bx svg{width:11px;height:11px;opacity:0;transform:scale(.6);transition:all .18s}
+  .opt.sel{border-color:var(--accent);background:var(--mint)}
+  body.dark .opt.sel{background:rgba(46,203,143,.14);border-color:var(--accent-lt)}
+  .opt.sel .bx{background:var(--accent);border-color:var(--accent)}
+  .opt.sel .bx svg{opacity:1;transform:none}
+
+  .react{margin:14px 0 0;color:var(--ink);background:var(--mint);border-left:3px solid var(--accent);border-radius:12px;
+    padding:12px 14px;font-size:.92rem;line-height:1.55;animation:pop .3s ease}
+  .react b{font-weight:600}
+  body.dark .react{color:#e6f2ec;background:rgba(46,203,143,.12);border-left-color:var(--accent-lt)}
+  .react[hidden]{display:none}
+  @keyframes pop{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* CTA fixo */
+  .cta{display:block;width:100%;border:0;border-radius:14px;background:var(--accent);color:#fff;font-family:"Space Grotesk";
+    font-weight:600;font-size:1rem;padding:15px;cursor:pointer;box-shadow:0 8px 22px rgba(16,157,106,.26);transition:opacity .2s,transform .1s}
+  .cta:hover{opacity:.93} .cta:active{transform:translateY(1px)}
+  .cta[disabled]{opacity:.34;cursor:not-allowed;box-shadow:none}
+  .dock{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:14px 20px calc(16px + env(safe-area-inset-bottom,0px));
+    background:linear-gradient(to top,var(--bg) 62%,rgba(246,248,247,0));transition:background .45s}
+  body.dark .dock{background:linear-gradient(to top,var(--dark) 62%,rgba(12,31,25,0))}
+  .dock-in{max-width:640px;margin:0 auto}
+  .dock[hidden]{display:none}
+  .micro{text-align:center;color:var(--mut2);font-size:.78rem;margin:9px 0 0}
+  .micro[hidden]{display:none}
+  body.dark .micro{color:#8ea49b}
+
+  /* visuais */
+  .visual{display:grid;place-items:center;min-height:170px}
+  .reel{width:100%;max-width:290px;background:#0d1512;border-radius:22px;overflow:hidden;box-shadow:0 26px 60px rgba(0,0,0,.34);border:1px solid rgba(255,255,255,.08)}
+  .reel .bar{display:flex;align-items:center;gap:7px;padding:10px 13px;color:#8d9b95;font-size:.72rem}
+  .reel .bar .dot{width:21px;height:21px;border-radius:50%;background:linear-gradient(135deg,#2ecb8f,#109d6a)}
+  .reel .bar .hr{margin-left:auto;font-variant-numeric:tabular-nums}
+  .reel .body{aspect-ratio:4/4;background:radial-gradient(120% 110% at 20% 0%,#16352a,#0d1512 65%);display:grid;place-items:center;padding:20px;text-align:center;position:relative}
+  .reel .body b{font-family:"Space Grotesk";color:#fff;font-size:1.28rem;line-height:1.24;display:block}
+  .reel .body .tk{display:block;font-family:"Space Grotesk";font-weight:700;color:#fff;
+    font-size:clamp(2.9rem,15vw,3.7rem);line-height:1;letter-spacing:-.02em;margin-bottom:10px;
+    text-shadow:0 6px 30px rgba(46,203,143,.35)}
+  .reel .body .claim{display:block;font-family:"Space Grotesk";font-weight:700;color:#fff;font-size:1.34rem;line-height:1.2}
+  .reel .body .claim em{font-style:normal;color:var(--accent-lt)}
+  .reel .body .lbl{display:inline-block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;
+    color:#8fd8b8;border:1px solid rgba(143,216,184,.35);border-radius:20px;padding:3px 9px;margin-bottom:14px}
+  .reel .body .sub{color:#8fd8b8;font-size:.76rem;margin-top:8px;display:block}
+  .reel .play{position:absolute;bottom:14px;left:14px;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff;font-size:.7rem}
+  .reel .acts{display:flex;gap:16px;padding:11px 14px;color:#8d9b95;font-size:.9rem;border-top:1px solid rgba(255,255,255,.07)}
+  .reel .acts .sv{margin-left:auto;color:var(--accent-lt)}
+  .ind{display:grid;grid-template-columns:1fr 1fr;gap:11px;width:100%;max-width:330px}
+  .ind .i{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px 14px;box-shadow:var(--shadow)}
+  .ind .i b{display:block;font-family:"Space Grotesk";font-weight:700;font-size:1.28rem}
+  .ind .i span{color:var(--mut);font-size:.72rem}
+  .ind .i:nth-child(odd){transform:rotate(-1.2deg)} .ind .i:nth-child(even){transform:rotate(1.1deg)}
+  .bubbles{width:100%;max-width:350px;display:flex;flex-direction:column;gap:12px}
+  .bub{background:#17352a;border:1px solid rgba(255,255,255,.1);color:#fff;border-radius:16px;padding:12px 15px;font-size:.96rem;max-width:84%;box-shadow:0 10px 26px rgba(0,0,0,.2)}
+  .bub small{display:block;color:#8fa79d;font-size:.72rem;margin-top:3px}
+  .bub.r{align-self:flex-end;background:#1d4335} .bub.c{align-self:center;background:#122a22}
+  .chips{width:100%;max-width:330px;display:flex;flex-direction:column;gap:10px}
+  .chip{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}
+  .chip .ic{width:34px;height:34px;border-radius:11px;background:var(--mint);display:grid;place-items:center;font-size:1rem;flex:0 0 auto}
+  .chip b{font-family:"Space Grotesk";font-size:.93rem;display:block} .chip span{color:var(--mut);font-size:.78rem}
+  .stair{width:100%;max-width:320px;display:flex;align-items:flex-end;gap:8px;height:140px}
+  .stair i{flex:1;border-radius:10px 10px 0 0;background:var(--panel2)}
+  .stair i.on{background:linear-gradient(180deg,var(--accent-lt),var(--accent))}
+  .stair i:nth-child(1){height:28%} .stair i:nth-child(2){height:48%} .stair i:nth-child(3){height:72%} .stair i:nth-child(4){height:100%}
+  .mini{width:100%;max-width:300px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:var(--shadow)}
+  .mini .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .mini .hd b{font-family:"Space Grotesk"} .mini .hd span{font-size:.72rem;color:var(--mut2)}
+  .mrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:.8rem}
+  .mrow em{font-style:normal;color:var(--mut)}
+  .pill{font-family:"Space Grotesk";font-weight:600;font-size:.66rem;padding:3px 8px;border-radius:20px;white-space:nowrap}
+  .pill.ok{background:var(--mint);color:var(--accent)} .pill.wn{background:var(--warn-bg);color:var(--warn)} .pill.bd{background:var(--bad-bg);color:var(--bad)}
+
+  /* interativo: yield */
+  .yield{margin:6px 0 4px}
+  .ybox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+  .ybox div{background:var(--panel2);border-radius:14px;padding:12px 13px}
+  .ybox small{display:block;color:var(--mut);font-size:.74rem}
+  .ybox b{font-family:"Space Grotesk";font-size:1.36rem;font-variant-numeric:tabular-nums}
+  .ybox .hot{background:var(--mint)} .ybox .hot b{color:var(--accent)}
+  .ybox .hot.alert{background:var(--warn-bg)} .ybox .hot.alert b{color:var(--warn)}
+  .ydiv{text-align:center;color:var(--mut);font-size:.82rem;margin:0 0 14px}
+  .ydiv b{color:var(--ink)}
+  input[type=range]{width:100%;accent-color:var(--accent);height:28px}
+  .yl{display:flex;justify-content:space-between;color:var(--mut2);font-size:.72rem;margin-top:2px}
+  .hintline{color:var(--accent);font-size:.84rem;font-weight:500;margin:10px 0 0;text-align:center}
+
+  /* interativo: leitura */
+  .flip{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 2px}
+  .fc{position:relative;min-height:128px;border-radius:15px;cursor:pointer;border:1.5px solid var(--line);background:var(--panel);
+    padding:13px;text-align:left;color:inherit;transition:border-color .2s,background .2s}
+  .fc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .fc .f1 b{display:block;font-family:"Space Grotesk";font-size:1.34rem}
+  .fc .f1 span{color:var(--mut);font-size:.76rem}
+  .fc .f1 i{display:block;font-style:normal;color:var(--accent);font-size:.72rem;margin-top:10px;font-weight:600}
+  .fc .f2{display:none;font-size:.8rem;line-height:1.45;color:var(--ink)}
+  .fc .f2 b{display:block;font-family:"Space Grotesk";font-size:.8rem;margin-bottom:3px;color:var(--accent)}
+  .fc.open{background:var(--mint);border-color:var(--accent)}
+  .fc.open .f1{display:none} .fc.open .f2{display:block}
+
+  /* processamento */
+  .proc{max-width:420px;margin:40px auto;text-align:center}
+  .spin{width:54px;height:54px;border-radius:50%;border:4px solid var(--panel2);border-top-color:var(--accent);margin:0 auto 22px;animation:rot 1s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  .steps{list-style:none;padding:0;margin:20px 0 0;text-align:left;display:grid;gap:10px}
+  .steps li{display:flex;align-items:center;gap:10px;color:var(--mut2);font-size:.93rem;transition:color .3s}
+  .steps li .d{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;flex:0 0 auto;transition:all .3s}
+  .steps li .d svg{width:10px;height:10px;opacity:0}
+  .steps li.done{color:var(--ink)} .steps li.done .d{background:var(--accent);border-color:var(--accent)} .steps li.done .d svg{opacity:1}
+
+  /* resultado */
+  .seg{display:inline-block;background:var(--mint);color:var(--accent);font-family:"Space Grotesk";font-weight:600;font-size:.8rem;padding:6px 11px;border-radius:20px;margin-bottom:14px}
+  .map{margin:20px 0 4px;display:grid;gap:14px}
+  .map .row .lb{display:flex;justify-content:space-between;align-items:baseline;font-size:.88rem;margin-bottom:6px}
+  .map .row .lb b{font-family:"Space Grotesk";font-weight:600}
+  .map .row .lb span{font-size:.76rem;color:var(--mut)}
+  .map .tr{height:9px;border-radius:9px;background:var(--panel2);overflow:hidden}
+  .map .tr i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--accent),var(--accent-lt));transition:width 1.1s cubic-bezier(.3,.7,.3,1)}
+  .map-note{color:var(--mut);font-size:.84rem;margin:12px 0 0}
+  .vs{display:grid;gap:10px;margin:20px 0 0}
+  .vs .box{border-radius:14px;padding:14px 15px;font-size:.9rem;line-height:1.5}
+  .vs .box b{display:block;font-family:"Space Grotesk";font-size:.74rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:4px}
+  .vs .no{background:var(--panel2);color:var(--mut)} .vs .no b{color:var(--mut2)}
+  .vs .yes{background:var(--mint);color:var(--ink)} .vs .yes b{color:var(--accent)}
+  .echo{margin:18px 0 0;padding-top:16px;border-top:1px solid var(--line);color:var(--mut);font-size:.93rem}
+  .echo b{color:var(--ink)}
+  .bridge{background:var(--dark);color:#fff;border-radius:20px;padding:24px 22px;margin-top:18px;position:relative;overflow:hidden}
+  .bridge::after{content:"";position:absolute;right:-40px;top:-40px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(46,203,143,.16),transparent 70%)}
+  .bridge h2{font-size:1.3rem;margin:0 0 8px;position:relative}
+  .bridge p{color:#adc0b8;margin:0 0 16px;font-size:.95rem;position:relative}
+  .feats{list-style:none;padding:0;margin:0 0 20px;display:grid;gap:8px;position:relative}
+  .feats li{display:flex;align-items:flex-start;gap:9px;color:#d5e2dc;font-size:.92rem}
+  .feats li svg{width:15px;height:15px;flex:0 0 auto;margin-top:5px;color:var(--accent-lt)}
+  .bridge .cta{position:relative}
+  .legal{color:var(--mut2);font-size:.76rem;line-height:1.5;margin:16px 0 0;text-align:center}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" fill="none" stroke="#109d6a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="40" cy="40" r="24"/><polyline points="28,47.5 36,41.5 44,44.5 52,32.5" stroke-width="3.5"/>
+        <line x1="57" y1="57" x2="78" y2="78"/><circle cx="52" cy="32.5" r="2.4" fill="#109d6a" stroke="none"/>
+      </svg>
+      <span class="nm">Lupa</span>
+    </div>
+    <button class="backbtn" id="back" hidden>← Voltar</button>
+  </div>
+  <div class="prog"><div class="track"><i id="bar"></i></div><span class="cnt" id="cnt"></span></div>
+</header>
+
+<main class="stage"><div class="scene" id="scene"></div></main>
+
+<div class="dock" id="dock" hidden>
+  <div class="dock-in">
+    <button class="cta" id="next">Continuar</button>
+    <p class="micro" id="micro" hidden></p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var VARIANT = "B";          /* "A" = direto · "B" = robusto */
+  var LUPA_URL = "https://claude.ai/artifact/MLpZyjuQR91WkawQUUubNf";  /* troque pela oferta/checkout */
+
+  function track(evt, data){
+    var payload = Object.assign({event:evt, quiz_variant:VARIANT}, data||{});
+    try{ (window.dataLayer = window.dataLayer || []).push(payload); }catch(e){}
+    try{ if(typeof window.gtag==="function") window.gtag("event", evt, payload); }catch(e){}
+    try{ if(typeof window.fbq==="function") window.fbq("trackCustom", evt, payload); }catch(e){}
+    if(window.LUPA_DEBUG) console.log("[quiz]", evt, payload);
+  }
+
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12.5 9.5,18 20,6.5"/></svg>';
+  var TICK  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="4,12.5 9.5,18 20,6.5"/></svg>';
+
+  /* ---------------- visuais ---------------- */
+  var V = {
+    reel:'<div class="reel"><div class="bar"><span class="dot"></span><span>renda.todo.mes</span><span class="hr">22:14</span></div>'+
+         '<div class="body"><div><span class="lbl">renda passiva</span><span class="tk">MXRF11</span>'+
+         '<span class="claim">paga <em>12% ao ano</em><br>em dividendos</span><span class="sub">“cai todo mês na conta”</span></div><span class="play">▶</span></div>'+
+         '<div class="acts"><span>♥ 4.281</span><span>💬 213</span><span class="sv">↗ enviar</span></div></div>',
+    ind:'<div class="ind"><div class="i"><b>12,1%</b><span>Dividend Yield</span></div><div class="i"><b>0,87</b><span>P/VP</span></div>'+
+        '<div class="i"><b>6,4%</b><span>Vacância</span></div><div class="i"><b>R$ 3,2 mi</b><span>Liquidez diária</span></div></div>',
+    bub:'<div class="bubbles"><div class="bub">"Tá baratíssimo, entra!"<small>comentário no reel</small></div>'+
+        '<div class="bub r">"Cuidado, isso aí é furada."<small>grupo do WhatsApp</small></div>'+
+        '<div class="bub c">"Esse é o melhor da categoria, não perde."<small>outro canal</small></div></div>',
+    sonho:'<div class="chips"><div class="chip"><span class="ic">💸</span><div><b>Dividendo todo mês</b><span>na conta, sem fazer nada</span></div></div>'+
+          '<div class="chip"><span class="ic">🗝️</span><div><b>Menos dependência do salário</b><span>um passo de cada vez</span></div></div>'+
+          '<div class="chip"><span class="ic">🧭</span><div><b>Parar de se sentir perdido</b><span>saber o que está fazendo</span></div></div></div>',
+    escada:'<div><div class="stair"><i class="on"></i><i></i><i></i><i></i></div><p class="micro" style="margin-top:10px">Do primeiro reel até decidir sozinho.</p></div>',
+    app:'<div class="mini"><div class="hd"><b>GGRC11</b><span>tradução da Lupa</span></div>'+
+        '<div class="mrow"><em>Dividend Yield 10,8%</em><span class="pill ok">Dentro da referência</span></div>'+
+        '<div class="mrow"><em>Valor da cota +1,4%</em><span class="pill wn">Vale aprofundar</span></div>'+
+        '<div class="mrow"><em>Concentração 46%</em><span class="pill bd">Ponto de atenção</span></div>'+
+        '<div class="mrow" style="color:var(--accent);font-weight:500">→ O que investigar em cada um</div></div>'
+  };
+
+  /* ---------------- perguntas (comuns) ---------------- */
+  var Q1 = { id:"reacao12", kind:"question", visual:V.reel, key:"reacao",
+    title:"Sinceramente: o que passa pela sua cabeça primeiro?",
+    quote:'“MXRF11 paga 12% ao ano em dividendos.”',
+    q:"Escolha a mais honesta:",
+    opts:[["🙋","\u201CComo eu faço pra investir nisso?\u201D"],["🤔","\u201CPeraí… o que é um FII?\u201D"],
+          ["🤷","\u201C12% é muito ou é pouco?\u201D"],["🤨","\u201CBom demais… cadê a pegadinha?\u201D"]],
+    fb:[ "Comprar é a parte fácil: são poucos cliques na corretora. A parte que quase ninguém explica vem antes:",
+         "Pergunta que muita gente tem vergonha de fazer. FII é um fundo que junta o dinheiro de muita gente para investir em imóveis ou em títulos ligados a eles, e repassa parte do que recebe. Agora, o detalhe que quase ninguém conta:",
+         "Depende, e a resposta passa por um detalhe que quase ninguém explica:",
+         "Seu instinto está afiado. E existe um motivo bem objetivo para perguntar:" ],
+    fbTail:" <b>o dividend yield sobe sozinho quando o preço da cota cai.</b> Por isso a terceira pergunta é: <b>“por que esse número está assim?”</b> Um yield alto pode vir de um fundo saudável ou de uma cota em queda, e só outros indicadores contam qual dos dois." };
+
+  var Q2 = { id:"leitura", kind:"question", visual:V.ind, key:"leitura",
+    title:"Rápido, no chute: esses números, juntos, te dizem o quê?",
+    narr:"Num fundo de exemplo: DY <b>12,1%</b> · P/VP <b>0,87</b> · Vacância <b>6,4%</b> · Liquidez <b>R$ 3,2 mi/dia</b>",
+    q:"Com qual você se identifica?",
+    opts:[["🧩","Consigo montar uma história com eles"],["🔤","Reconheço as siglas, mas não sei ligar uma na outra"],
+          ["🌫️","Sei uma ou outra, o resto é grego"],["🙃","É tudo grego pra mim, e tá tudo bem"]],
+    fbAll:"Isso não é teste de QI, é vocabulário. Quem “sabe ler” esses números não é mais inteligente: só teve alguém para traduzir. <b>P/VP 0,87</b> quer dizer que a cota custa menos que o patrimônio por cota. <b>Vacância 6,4%</b> é quanto dos imóveis está vazio. Cada número conta um pedaço, e nenhum decide sozinho." };
+
+  var Q3 = { id:"ruido", kind:"question", dark:true, visual:V.bub, key:"ruido",
+    title:"Você comenta o fundo e recebe três respostas na mesma hora.",
+    q:"O que você normalmente faz numa hora dessas?",
+    opts:[["🗣️","Sigo quem parece mais confiante"],["🧊","Congelo e não faço nada (e depois me arrependo dos dois jeitos)"],
+          ["🔁","Peço a opinião de mais gente (e fico mais confuso)"],["🔎","Queria ter como checar por mim mesmo"]],
+    fbAll:"Reparou? <b>Nenhuma das três pessoas te mostrou um número.</b> Opinião todo mundo tem, e muita gente que fala de investimento nas redes tem parceria comercial que nem sempre aparece. O que muda o jogo é conseguir abrir o dado e verificar, sem depender de quem falou mais alto." };
+
+  var Q4 = { id:"desejo", kind:"question", visual:V.sonho, key:"desejo",
+    title:"Quando você imagina o porquê de tudo isso, o que aparece?",
+    q:"Escolha o que mais pesa:",
+    opts:[["💸","Ver dividendo pingando todo mês na conta"],["🗝️","Um dia não depender só do salário"],
+          ["🧭","Parar de me sentir perdido com dinheiro"],["✨","Todas as anteriores, na real"]],
+    fbAll:"Faz sentido. E aqui vai o combinado honesto: <b>ninguém pode te prometer rentabilidade</b>, e é bom desconfiar de quem promete. O que dá para construir é clareza para decidir sozinho, entendendo cada coisa que você compra." };
+
+  var Q5 = { id:"momento", kind:"question", visual:V.escada, key:"momento",
+    title:"Pra fechar o seu retrato: onde você está hoje?",
+    q:"A frase que mais parece com você:",
+    opts:[["🌱","Ainda não investi, mas fico consumindo conteúdo"],["🌓","Já coloquei um pouco, meio no escuro"],
+          ["📲","Já tenho ativos, mas dependo do que os outros falam"],["📈","Já invisto e quero o hábito de analisar antes"]],
+    fbAll:"Anotado. Seja qual for o ponto, o próximo passo é o mesmo: <b>sair da opinião dos outros e ir para o dado</b>, no seu ritmo." };
+
+  var Q6 = { id:"compromisso", kind:"question", visual:V.app, key:"compromisso",
+    title:"Última: você usaria isso antes do próximo aporte?",
+    narr:"Imagine digitar os números de um ativo e, em 2 minutos, receber a tradução de cada indicador, com o que investigar antes de decidir.",
+    q:"Sua resposta:",
+    opts:[["🙌","Usaria com certeza"],["👍","Provavelmente sim"],["👀","Talvez, quero ver como é"]],
+    fbAll:"Perfeito. Vou montar seu resultado com base em tudo o que você respondeu." };
+
+  /* ---------------- interativos (só B) ---------------- */
+  var YIELD = { id:"yield", kind:"yield", solo:true,
+    eyebrow:"Veja com seus olhos",
+    title:"Arraste e veja o yield “subir” sem o fundo pagar um centavo a mais.",
+    narr:"Exemplo hipotético: o fundo paga <b>R$ 1,00 por cota</b> todo mês. Isso não muda. Só mexa no preço da cota." };
+
+  var FLIP = { id:"traducao", kind:"flip", solo:true,
+    eyebrow:"Sua primeira tradução",
+    title:"Toque em cada número e veja o que ele está dizendo.",
+    narr:"Números de um fundo de exemplo. É isso que a Lupa faz com qualquer ativo que você digitar.",
+    cards:[
+      ["12,1%","Dividend Yield","O que ele diz","Quanto o fundo pagou em 12 meses, comparado ao preço de hoje. Se a cota caiu, ele sobe."],
+      ["0,87","P/VP","O que ele diz","A cota custa 87% do patrimônio por cota. Pode ser desconto, ou o mercado vendo um problema."],
+      ["6,4%","Vacância","O que ele diz","Quanto dos imóveis está vazio. Imóvel vazio não gera aluguel."],
+      ["R$ 3,2 mi","Liquidez diária","O que ele diz","Quanto é negociado por dia. Liquidez baixa dificulta vender quando você precisar."]
+    ] };
+
+  var PROC = { id:"processando", kind:"proc", solo:true };
+  var RES  = { id:"resultado", kind:"result", solo:true };
+
+  var SCENES = VARIANT === "B"
+    ? [INTRO(), Q1, YIELD, Q2, FLIP, Q3, Q4, Q5, Q6, PROC, RES]
+    : [INTRO(), Q1, Q2, Q3, Q4, Q5, Q6, PROC, RES];
+
+  function INTRO(){
+    return { id:"abertura", kind:"intro", visual:V.reel,
+      eyebrow:"Antes do próximo aporte",
+      title:"São 22h14. Aparece no seu feed: “MXRF11 paga 12% ao ano.”",
+      narr:'Na hora vem a pergunta: <b>“como eu invisto nisso?”</b> Ou até: <b>“peraí, o que é isso?”</b><br><br>'+
+           'As duas são ótimas. Mas existe uma terceira, que quase ninguém faz antes de investir. Bora descobrir qual é?',
+      cta:"Começar →",
+      micro: VARIANT === "B" ? "6 perguntas e 2 testes rápidos · cerca de 2 minutos" : "6 perguntas rápidas · cerca de 60 segundos" };
+  }
+
+  var QUESTIONS = SCENES.filter(function(s){ return s.kind === "question"; });
+  var INTERACTIVES = SCENES.filter(function(s){ return s.kind === "yield" || s.kind === "flip"; });
+
+  /* ---------------- estado ---------------- */
+  var state = { i:0, answers:{}, touched:{}, flipped:{} };
+  var started = false, procTimer = null;
+
+  var $ = function(id){ return document.getElementById(id); };
+  var sceneEl=$("scene"), dock=$("dock"), nextBtn=$("next"), microEl=$("micro"), backBtn=$("back"), bar=$("bar"), cnt=$("cnt");
+  function esc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+
+  function progress(){
+    var total = SCENES.length - 1, sc = SCENES[state.i];
+    bar.style.width = Math.round(state.i / total * 100) + "%";
+    if(sc.kind === "question"){
+      cnt.textContent = (QUESTIONS.indexOf(sc) + 1) + " de " + QUESTIONS.length;
+    } else if(sc.kind === "yield" || sc.kind === "flip"){
+      cnt.textContent = "teste " + (INTERACTIVES.indexOf(sc) + 1);
+    } else cnt.textContent = "";
+  }
+
+  function fbFor(sc, i){
+    if(sc.fbAll) return sc.fbAll;
+    return sc.fb[i] + (sc.fbTail || "");
+  }
+
+  /* ---------------- render ---------------- */
+  function render(animate){
+    var sc = SCENES[state.i];
+    clearTimeout(procTimer);
+    document.body.classList.toggle("dark", !!sc.dark);
+    progress();
+    backBtn.hidden = state.i === 0 || sc.kind === "proc" || sc.kind === "result";
+
+    var h = "", solo = sc.solo || !sc.visual;
+    if(sc.kind === "result"){ h = resultHTML(); }
+    else if(sc.kind === "proc"){ h = procHTML(); }
+    else {
+      var chosen = state.answers[sc.key];
+      h = '<div class="card">'+
+            (sc.eyebrow ? '<p class="eyebrow">'+esc(sc.eyebrow)+'</p>' : '')+
+            '<h1 class="t">'+esc(sc.title)+'</h1>'+
+            (sc.quote ? '<p class="quote">'+esc(sc.quote)+'</p>' : '')+
+            (sc.narr ? '<p class="narr">'+sc.narr+'</p>' : '')+
+            (sc.kind === "question" ? '<p class="q">'+esc(sc.q)+'</p>'+optsHTML(sc, chosen)+
+               '<p class="react" id="fb"'+(chosen==null?' hidden':'')+'>'+(chosen==null?'':fbFor(sc, chosen))+'</p>' : '')+
+            (sc.kind === "yield" ? yieldHTML() : '')+
+            (sc.kind === "flip" ? flipHTML(sc) : '')+
+          '</div>'+
+          (!solo ? '<div class="visual">'+sc.visual+'</div>' : '');
+    }
+
+    sceneEl.className = "scene" + (solo ? " solo" : "");
+    sceneEl.innerHTML = h;
+
+    var showDock = sc.kind !== "result" && sc.kind !== "proc";
+    dock.hidden = !showDock;
+    if(showDock){
+      nextBtn.textContent = sc.cta || "Continuar";
+      nextBtn.disabled = !canContinue(sc);
+      microEl.hidden = !sc.micro;
+      if(sc.micro) microEl.textContent = sc.micro;
+    }
+
+    bind(sc);
+    sceneEl.classList.remove("in");
+    if(animate === false) sceneEl.classList.add("in");
+    else requestAnimationFrame(function(){ requestAnimationFrame(function(){ sceneEl.classList.add("in"); }); });
+    window.scrollTo(0,0);
+  }
+
+  function canContinue(sc){
+    if(sc.kind === "question") return state.answers[sc.key] != null;
+    if(sc.kind === "yield") return !!state.touched.yield;
+    if(sc.kind === "flip") return Object.keys(state.flipped).length >= 2;
+    return true;
+  }
+
+  function optsHTML(sc, chosen){
+    var h = '<div class="opts" role="radiogroup" aria-label="'+esc(sc.q)+'">';
+    sc.opts.forEach(function(o, i){
+      var on = chosen === i;
+      h += '<button type="button" class="opt'+(on?' sel':'')+'" role="radio" aria-checked="'+on+'" data-i="'+i+'">'+
+           '<span class="em" aria-hidden="true">'+o[0]+'</span><span>'+esc(o[1])+'</span><span class="bx">'+CHECK+'</span></button>';
+    });
+    return h + '</div>';
+  }
+
+  function yieldHTML(){
+    return '<div class="yield">'+
+      '<div class="ybox"><div><small>Preço da cota</small><b id="yPrice">R$ 100</b></div>'+
+      '<div class="hot" id="yHot"><small>Dividend Yield</small><b id="yDY">12,0%</b></div></div>'+
+      '<p class="ydiv">Dividendo por cota: <b>R$ 1,00/mês</b>, o mesmo do início ao fim.</p>'+
+      '<input type="range" id="ySlider" min="60" max="110" step="1" value="100" aria-label="Preço da cota">'+
+      '<div class="yl"><span>R$ 60</span><span>R$ 110</span></div>'+
+      '<p class="react" id="yMsg" hidden></p>'+
+      '<p class="hintline" id="yHint">← arraste para a esquerda</p>'+
+    '</div>';
+  }
+
+  function flipHTML(sc){
+    var h = '<div class="flip">';
+    sc.cards.forEach(function(c, i){
+      var open = !!state.flipped[i];
+      h += '<button type="button" class="fc'+(open?' open':'')+'" data-i="'+i+'" aria-expanded="'+open+'">'+
+             '<div class="f1"><b>'+esc(c[0])+'</b><span>'+esc(c[1])+'</span><i>toque para traduzir</i></div>'+
+             '<div class="f2"><b>'+esc(c[1])+'</b>'+esc(c[3])+'</div></button>';
+    });
+    return h + '</div><p class="hintline" id="flipHint">'+(Object.keys(state.flipped).length>=2?'Viu? Em português fica bem mais simples.':'Abra pelo menos 2 cartões para continuar')+'</p>';
+  }
+
+  function procHTML(){
+    return '<div class="proc"><div class="spin"></div>'+
+      '<h1 class="t" style="font-size:1.35rem">Montando seu próximo passo…</h1>'+
+      '<ul class="steps">'+
+        '<li><span class="d">'+CHECK+'</span>Cruzando suas respostas</li>'+
+        '<li><span class="d">'+CHECK+'</span>Identificando onde você mais trava</li>'+
+        '<li><span class="d">'+CHECK+'</span>Separando o que estudar primeiro</li>'+
+      '</ul></div>';
+  }
+
+  /* ---------------- interações ---------------- */
+  function bind(sc){
+    if(sc.kind === "question"){
+      sceneEl.querySelectorAll(".opt").forEach(function(btn){
+        btn.addEventListener("click", function(){
+          var i = +btn.dataset.i;
+          state.answers[sc.key] = i;
+          sceneEl.querySelectorAll(".opt").forEach(function(b){ var on=b===btn; b.classList.toggle("sel",on); b.setAttribute("aria-checked",on); });
+          var fb = $("fb"); fb.hidden = false; fb.style.animation = "none"; void fb.offsetWidth; fb.style.animation = "";
+          fb.innerHTML = fbFor(sc, i);
+          nextBtn.disabled = false;
+          track("quiz_answer", { step: QUESTIONS.indexOf(sc)+1, scene: sc.id, option: i+1, option_label: sc.opts[i][1] });
+        });
+      });
+    }
+    if(sc.kind === "yield"){
+      var s=$("ySlider"), p=$("yPrice"), d=$("yDY"), hot=$("yHot"), msg=$("yMsg"), hint=$("yHint");
+      var upd = function(first){
+        var price = +s.value, dy = 12 / price * 100;
+        p.textContent = "R$ " + price;
+        d.textContent = dy.toFixed(1).replace(".", ",") + "%";
+        hot.classList.toggle("alert", price < 92);
+        if(first) return;
+        if(!state.touched.yield){ state.touched.yield = true; nextBtn.disabled = false; track("quiz_interactive", {scene:"yield"}); }
+        hint.hidden = true; msg.hidden = false;
+        msg.innerHTML = price < 100
+          ? "A cota caiu para <b>R$ "+price+"</b> e o yield foi para <b>"+d.textContent+"</b>. O fundo não passou a pagar mais: <b>o yield subiu porque o preço caiu.</b> Quando o reel mostra “12%”, a pergunta certa é: por que a cota está nesse preço?"
+          : "Com a cota mais cara, o yield cai, mesmo pagando o mesmo R$ 1,00. Agora arraste para a esquerda e veja o contrário.";
+      };
+      s.addEventListener("input", function(){ upd(false); });
+      upd(true);
+    }
+    if(sc.kind === "flip"){
+      sceneEl.querySelectorAll(".fc").forEach(function(c){
+        c.addEventListener("click", function(){
+          var i = +c.dataset.i, open = !c.classList.contains("open");
+          c.classList.toggle("open", open); c.setAttribute("aria-expanded", open);
+          if(open) state.flipped[i] = true;
+          var n = Object.keys(state.flipped).length;
+          $("flipHint").textContent = n >= 2 ? "Viu? Em português fica bem mais simples." : "Abra pelo menos 2 cartões para continuar";
+          if(n >= 2 && nextBtn.disabled){ nextBtn.disabled = false; track("quiz_interactive", {scene:"traducao", opened:n}); }
+        });
+      });
+    }
+    if(sc.kind === "proc"){
+      var lis = sceneEl.querySelectorAll(".steps li"), k = 0;
+      (function step(){
+        if(k < lis.length){ lis[k].classList.add("done"); k++; procTimer = setTimeout(step, 850); }
+        else procTimer = setTimeout(function(){ go(state.i + 1); }, 650);
+      })();
+    }
+    if(sc.kind === "result"){
+      track("quiz_complete", summary()); track("quiz_result_view", summary());
+      var fc = $("finalCta");
+      fc.addEventListener("click", function(){ track("quiz_cta_click", summary()); window.location.href = LUPA_URL; });
+      requestAnimationFrame(function(){ setTimeout(function(){
+        sceneEl.querySelectorAll(".map .tr i").forEach(function(i){ i.style.width = i.dataset.w + "%"; });
+      }, 150); });
+    }
+  }
+
+  /* ---------------- resultado ---------------- */
+  var SEG = [
+    { tag:"Começando do jeito certo", line:"Você está no melhor momento possível: dá para aprender a analisar <b>antes</b> do primeiro aporte, e não depois do primeiro susto." },
+    { tag:"Primeiro passo dado",      line:"Você já deu o primeiro passo. Agora dá para entender o que já está na sua carteira, sem culpa e sem pressa." },
+    { tag:"Pronto para checar sozinho", line:"Você não precisa de mais um influenciador. Precisa de um jeito de <b>checar por você mesmo</b>." },
+    { tag:"Do achismo para o método", line:"Você quer virar a chave do achismo para o método. É exatamente esse o hábito que a Lupa ajuda a construir." }
+  ];
+  var DESEJO = [
+    "Para ver o dividendo pingar com tranquilidade, primeiro você precisa saber <b>de onde ele vem</b>, e se ele se sustenta.",
+    "Depender menos do salário é um caminho longo. Ele fica mais seguro quando cada passo é <b>entendido</b>, não copiado.",
+    "Parar de se sentir perdido começa com uma coisa simples: <b>saber o que cada número quer dizer</b>.",
+    "Tudo isso tem a mesma base: <b>entender o que você compra</b> antes de comprar."
+  ];
+  var COMPROMISSO = [
+    "Você disse que usaria antes do próximo aporte. Dá para começar hoje, com o próximo ativo que aparecer no seu feed.",
+    "Você disse que provavelmente usaria. O jeito mais rápido de saber é testar com um ativo que você já conhece.",
+    "Você quer ver como é. Justo: abra, digite um ativo e veja a tradução acontecer."
+  ];
+
+  function score(){
+    var a = state.answers;
+    var leitura = [85,55,35,15][a.leitura != null ? a.leitura : 2] + (Object.keys(state.flipped).length >= 3 ? 8 : 0);
+    var ruido   = [22,30,18,72][a.ruido != null ? a.ruido : 2] + (a.reacao === 3 ? 8 : 0);
+    var metodo  = [20,35,45,70][a.momento != null ? a.momento : 1] + (state.touched.yield ? 6 : 0);
+    function c(n){ return Math.max(8, Math.min(95, n)); }
+    return { leitura:c(leitura), ruido:c(ruido), metodo:c(metodo) };
+  }
+  function lvl(n){ return n < 40 ? "em construção" : (n < 70 ? "a caminho" : "firme"); }
+
+  function summary(){
+    var a = state.answers, o = {};
+    ["reacao","leitura","ruido","desejo","momento","compromisso"].forEach(function(k){ o[k] = a[k] != null ? a[k] + 1 : null; });
+    return o;
+  }
+
+  function resultHTML(){
+    var a = state.answers;
+    var seg = SEG[a.momento != null ? a.momento : 0];
+    var des = DESEJO[a.desejo != null ? a.desejo : 3];
+    var com = COMPROMISSO[a.compromisso != null ? a.compromisso : 2];
+
+    var map = "";
+    if(VARIANT === "B"){
+      var s = score();
+      map = '<div class="map">'+
+        row("Ler os números", s.leitura)+row("Filtrar opiniões", s.ruido)+row("Ter um método", s.metodo)+
+        '</div><p class="map-note">Seu mapa de clareza hoje. Nenhuma dessas barras depende de talento: todas sobem com prática.</p>';
+    }
+    function row(nm, v){ return '<div class="row"><div class="lb"><b>'+nm+'</b><span>'+lvl(v)+'</span></div><div class="tr"><i data-w="'+v+'"></i></div></div>'; }
+
+    return '<div>'+
+      '<div class="card">'+
+        '<span class="seg">'+esc(seg.tag)+'</span>'+
+        '<h1 class="t">Seu problema nunca foi falta de informação.</h1>'+
+        '<p class="narr">Foi falta de um jeito de <b>traduzir a informação em decisão</b>. '+seg.line+'</p>'+
+        map+
+        '<div class="vs">'+
+          '<div class="box no"><b>Sem método</b>Você salva o post, pergunta para três pessoas, recebe três respostas opostas e decide no feeling. Ou trava.</div>'+
+          '<div class="box yes"><b>Com a Lupa</b>Você digita os indicadores, entende cada um, vê o que está dentro da referência, o que vale aprofundar e o que é ponto de atenção, e vai direto ao relatório oficial para confirmar.</div>'+
+        '</div>'+
+        '<p class="echo">'+des+'<br><br>'+com+'</p>'+
+      '</div>'+
+      '<div class="bridge">'+
+        '<h2>Você analisa. Você entende. Você decide.</h2>'+
+        '<p>A Lupa não te diz o que comprar. Ela traduz o que você está olhando, para que a decisão seja sua.</p>'+
+        '<ul class="feats">'+
+          '<li>'+TICK+' Ações e FIIs: digite os números e receba a tradução de cada indicador</li>'+
+          '<li>'+TICK+' O que investigar em cada ponto, em linguagem simples</li>'+
+          '<li>'+TICK+' Trilha de estudos por assunto, com progresso e anotações</li>'+
+          '<li>'+TICK+' Atalhos para relatórios oficiais e fontes públicas</li>'+
+        '</ul>'+
+        '<button class="cta" id="finalCta">Quero conhecer a Lupa →</button>'+
+      '</div>'+
+      '<p class="legal">A Lupa é uma ferramenta de estudo. Ela não recomenda ativos nem promete retorno, e não é consultoria de investimentos. As decisões e seus resultados são de sua responsabilidade.</p>'+
+    '</div>';
+  }
+
+  /* ---------------- navegação ---------------- */
+  function go(i, animate){
+    state.i = Math.max(0, Math.min(SCENES.length - 1, i));
+    render(animate);
+  }
+  nextBtn.addEventListener("click", function(){
+    var sc = SCENES[state.i];
+    if(!canContinue(sc)) return;
+    if(!started && sc.kind === "intro"){ started = true; track("quiz_start", {}); }
+    go(state.i + 1);
+  });
+  backBtn.addEventListener("click", function(){
+    var prev = state.i - 1;
+    if(SCENES[prev] && SCENES[prev].kind === "proc") prev--;
+    go(prev);
+  });
+
+  go(0, false);
+  track("quiz_view", {});
+})();
+</script>
+</body>
+</html>

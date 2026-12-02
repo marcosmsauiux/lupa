@@ -1,0 +1,12 @@
+# Normaliza o fim de linha para o repositório ser idêntico em qualquer máquina.
+#
+# Aqui isso não é estética: os testes comparam o SHA-256 dos arquivos
+# preservados em assets/lupa. Checkout com CRLF mudaria o hash e quebraria a CI
+# por um motivo que não tem nada a ver com o código.
+* text=auto eol=lf
+
+# Nunca tocar em binário.
+*.png binary
+*.ico binary
+*.webp binary
+*.woff2 binary

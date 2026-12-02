@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test on Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    # Um teste que trava deve falhar rápido, não ocupar o runner até o limite.
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      # Os testes importam `.ts` direto, o que depende da remoção nativa de
+      # tipos. Por isso o piso é o Node 24.
+      matrix:
+        node: ['24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+
+  secrets:
+    name: No secrets committed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fail if a secret file is tracked
+        run: |
+          # Toda credencial vive em `.env.local`, que nunca é versionado. O
+          # repositório traz apenas `.env.example`, com os valores vazios.
+          if git ls-files | grep -E '(^|/)\.env$|(^|/)\.env\.local$|\.pem$'; then
+            echo "::error::A secret file is tracked by git."
+            exit 1
+          fi
+          echo "No secret files tracked."
+      - name: Fail if a credential pattern appears in tracked files
+        run: |
+          # Chaves de API, JWT (as chaves do Supabase têm esta forma) e blocos
+          # PEM. Os testes ficam de fora porque comparam hash SHA-256 dos
+          # arquivos preservados, que é 64 hex legítimo.
+          if git grep -nIE 'sk-[A-Za-z0-9]{20,}|eyJhbGciOi[A-Za-z0-9_-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----|\b[0-9a-f]{64}\b' -- . ':!tests' ; then
+            echo "::error::A credential-shaped string appears in a tracked file."
+            exit 1
+          fi
+          echo "No credential patterns found."
+      - name: Fail if an env var has a committed value
+        run: |
+          # `.env.example` documenta os nomes. Um valor preenchido ali é
+          # credencial vazada, e o erro é fácil de cometer.
+          if grep -nE '^[A-Z_]+=.+$' .env.example; then
+            echo "::error::.env.example has a filled-in value."
+            exit 1
+          fi
+          echo ".env.example carries no values."
