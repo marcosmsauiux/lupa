@@ -3,6 +3,8 @@
 A subscription web app that teaches people to read a company before buying its
 stock, and refuses to tell them what to buy.
 
+![CI](https://github.com/marcosmsauiux/lupa/actions/workflows/ci.yml/badge.svg)
+
 Next.js App Router, Supabase, TypeScript. A sales page, a diagnostic quiz, an
 installable app, an operator console, and a full subscription lifecycle with no
 payment gateway in the repository: billing sits behind a provider contract, and
@@ -233,11 +235,10 @@ break the isolation from the outside. The browser test drives the actual app
 against an isolated fixture: production has no demo user and no authentication
 bypass.
 
-The CI workflow lives at [docs/ci-workflow.yml](docs/ci-workflow.yml). Copy it to
-`.github/workflows/ci.yml` to enable it. It runs typecheck, lint and tests, and
-fails the build if a secret or an env file ever becomes tracked, if a value is
-filled into `.env.example`, or if a credential shaped string shows up in a
-tracked file. The invariant is meant to be enforced by CI, not by memory.
+CI runs typecheck, lint and tests, and fails the build if a secret or an env file
+ever becomes tracked, if a value is filled into `.env.example`, or if a
+credential shaped string shows up in a tracked file. The invariant is enforced by
+CI, not by memory.
 
 ## License
 
